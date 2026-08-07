@@ -1,3 +1,5 @@
+from collections.abc import Callable
+
 import equinox as eqx
 import jax
 
@@ -5,19 +7,31 @@ import jax
 class Layer(eqx.Module):
     weight: jax.Array
     bias: jax.Array
+    act_layer: Callable | None
 
-    def __init__(self, in_shape: int, out_shape: int, act_type="relu", key=42):
+    def __init__(
+        self,
+        in_shape: int,
+        out_shape: int,
+        act_type: str = "relu",
+        key: int = 42,
+    ):
+        key = jax.random.PRNGKey(key)
         wkey, bkey = jax.random.split(key)
 
         initializer = jax.nn.initializers.he_uniform()
 
-        self.weight = initializer(jax.random.PRNGKey(wkey), (in_shape, out_shape))
-        self.bias = initializer(jax.random.PRNGKey(bkey), (out_shape,))
+        self.weight = initializer(wkey, (in_shape, out_shape))
+        self.bias = initializer(bkey, (out_shape,))
 
         if act_type == "linear":
             self.act_layer = None
+        elif act_type == "relu":
+            self.act_layer = jax.nn.relu
+        elif act_type == "sigmoid":
+            self.act_layer = jax.nn.sigmoid
         else:
-            self.act_layer = {"sigmoid": jax.nn.sigmoid, "relu": jax.nn.relu}[act_type]
+            raise ValueError(f"Unknown activation type: {act_type}")
 
     def __call__(self, x):
         x = x @ self.weight + self.bias

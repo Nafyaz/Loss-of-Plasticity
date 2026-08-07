@@ -1,5 +1,6 @@
-import torch
 import pickle
+
+import torch
 import torchvision
 
 
@@ -19,7 +20,7 @@ def mnist():
     test_dataset = torchvision.datasets.MNIST(
         root="data", train=False, transform=transform
     )
-    # Data loader
+
     train_loader = torch.utils.data.DataLoader(
         dataset=train_dataset, batch_size=batch_size, shuffle=True
     )
